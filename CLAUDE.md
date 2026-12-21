@@ -43,9 +43,9 @@ LibDBIcon-1.0, ChatThrottleLib) → `Compat.lua` → `Locales\enUS.lua` → `Loc
 `Widgets.lua` → `Input.lua` → `Grid.lua` → `Models.lua` → `Effects.lua` → `Window.lua` → `Options.lua` → `Minimap.lua` →
 `Sounds.lua` → `Toast.lua` → `Social.lua` → `Gnomesweeper.lua`.
 
-- **`Compat.lua`**: `Gnomesweeper.API`, the only route to client APIs that moved or may be absent,
-  and `MEASURED_ON_BUILD`. Lift helpers from `..\GlassPanel\Compat.lua` (`Fail`, `Button`, `Window`)
-  when needed instead of rewriting them.
+- **`Compat.lua`**: `Gnomesweeper.API`, the only route to client APIs that moved or may be absent.
+  Lift helpers from `..\GlassPanel\Compat.lua` (`Fail`, `Button`, `Window`) when needed instead of
+  rewriting them.
 - **`Locales\`** (#36): **every player-facing string goes through `GS.L`, keyed by the English
   text itself** (`L["Clean sweep!"]`): a key with no translation reads back as itself, so English
   needs no table and a missing translation shows English, never nil. Text built from parts is one
@@ -347,7 +347,8 @@ LibDBIcon-1.0, ChatThrottleLib) → `Compat.lua` → `Locales\enUS.lua` → `Loc
   `/fp sweep` lists its commands; its lines go to the `/fp` console and `GnomesweeperProbeDB.log`,
   never chat, and what it measured to `GnomesweeperProbeDB` (`assets`, `models`, `sounds`). The addon
   drops the old `assetProbe` / `modelProbe` / `soundProbe` / `guildProbe` / `inputLog` keys from
-  `GnomesweeperDB` at load. Deploy: `Tools\deploy.ps1 -Probe` / `-ProbeOnly`; `docs/FOREVER-PROBE.md`
+  `GnomesweeperDB` at load. Deploy: `Tools\deploy.ps1 -Probe` / `-ProbeOnly`, through ForeverProbe's
+  `deploy.ps1 -Module`, which checks the module and stamps its commit; `docs/FOREVER-PROBE.md`
   has the commands and the results. **Diagnostics the live code writes stay**: `socialLog` and
   `musicLog` (owner: not probes). English (a probe).
   - `Core.lua`: `bomb` (the end panel's model again), `perf` (an Expert build, a first reveal, a loss
@@ -504,10 +505,12 @@ texture names only grow; instances; upgrade rules). The migration guide is
   repo's session): a bug or a need found here goes on a LibGlass issue.
 - **How it's embedded:** `.pkgmeta` externals put it in `Libs\LibGlass-1.0\` (the only supported
   path: `MEDIA` is derived from it), and the TOC loads its XML first. `Libs/LibGlass-1.0/` is
-  gitignored (the other `Libs\` stay vendored); a dev copy comes from the LibGlass checkout
-  (`$env:LIBGLASS`, default `..\LibGlass`) through its own `Tools\deploy.ps1`, which
-  `Tools\deploy.ps1` here calls first. The tests load the same checkout (`libGlassScripts()` in the
-  harness, a fresh LibStub and library per `loadAddon`), and fail loudly without it.
+  gitignored (the other `Libs\` stay vendored); a dev copy gets LibGlass **at the `.pkgmeta` pin**
+  (#108): `Tools\deploy.ps1` takes a clean cached copy from the shared `Use-LibAt.ps1` and calls that
+  copy's own `Tools\deploy.ps1` first. An `$env:LIBGLASS` already set wins, `-SiblingLibs` takes
+  `..\LibGlass` as it is, and a pin that can't be resolved deploys nothing. The tests load
+  `$env:LIBGLASS`, else `..\LibGlass` (`libGlassScripts()` in the harness, a fresh LibStub and library
+  per `loadAddon`), and fail loudly without it.
 - **Pearl (owner, v1.0.0):** `Glass.lua` builds the instance with `New({ preset = "pearl" })`, the
   Glass suite's theme (r11): clean with a softer wash and gloss, thin rims (`Apply`'s `"large"` /
   `"small"` resolve to `"thin"` / `"thin_small"`, same masks), no grain, a clear body. The window and
@@ -537,8 +540,7 @@ texture names only grow; instances; upgrade rules). The migration guide is
   (tiles are small!), "Addon-to-addon transports" (for leaderboards).
 - `C:\Projects\WoW\References\Forever\api\forever-api-<version>.<build>.md`, **the highest build** —
   the API dump: functions, events, **widget methods** and the `_G` walk. Proves a name exists, not
-  that it works. `MEASURED_ON_BUILD` is 71037, the build the tests check against
-  (`tests\kit.pin`), and `/client-update` moves the addon on.
+  that it works. The tests check against the build `tests\kit.pin` names.
 - `C:\Projects\WoW\wow-ui-source` — Blizzard's UI source on the **`forever`** branch (check the branch
   first; other sessions share it). Use it to find atlas names (`SetAtlas("...")`) and templates.
 - `..\LibGlass\docs\GLASS-MATERIAL.md` — the material's recipe and its limits.
@@ -584,7 +586,8 @@ it, not a newer Lua on `PATH`.
 ```powershell
 pwsh tests\run.ps1                                                  # luac -p on every TOC .lua + every tests\test_*.lua (needs ..\LibGlass or $env:LIBGLASS)
 & 'C:\Program Files (x86)\Lua\5.1\lua.exe' tests\test_toc.lua      # one test, from the repo root
-pwsh Tools\deploy.ps1                                               # -> AddOns\Gnomesweeper
+pwsh Tools\deploy.ps1                                               # -> AddOns\Gnomesweeper, LibGlass at its .pkgmeta pin
+pwsh Tools\deploy.ps1 -SiblingLibs                                  # ...with ..\LibGlass as it is
 pwsh Tools\deploy.ps1 -AddOnsPath "D:\...\_forever_\Interface\AddOns"
 ```
 
@@ -622,8 +625,9 @@ at the commit and client build `tests\kit.pin` names. `tests\run.ps1` puts that 
 copies: never edit them here. A kit need is an issue on the kit, worked around in
 `tests\wow_stubs.lua` with a `-- WowTestKit #N:` comment meanwhile. `tests\run.ps1 -KitDev`
 runs against the `..\WowTestKit` working copy instead of the pin. `check` / `eq` / `done` are the
-kit's (the harness loads it for the pure tests, which load no stub). `kit.pin`'s build is `MEASURED_ON_BUILD`'s,
-71037.
+kit's (the harness loads it for the pure tests, which load no stub). `kit.pin`'s build
+moves only at an Interface bump, or when checking a name needs a newer build's data. Compare a pin bump
+with `pwsh tests\kit.ps1 -Compare main`: it prints only the result lines that differ.
 
 - **Pure files are tested directly**, loaded with `newPureEnv()` / `loadPure()` (the harness): every
   global but a few Lua builtins is forbidden, reads and writes. `test_board.lua`, `test_layout.lua`,
@@ -708,7 +712,8 @@ kit's (the harness loads it for the pure tests, which load no stub). `kit.pin`'s
   the fallback. Verify its claims before acting, and push back on complexity for a single-owner
   addon. PR reviews from Codex use the owner's global `$wow-addon-review` skill
   (`~/.codex/skills/wow-addon-review`); post each review on the PR.
-- A new client build: `/client-update` (`.claude/skills/client-update/`).
+- A new client build is a diff, taken centrally: this repo changes only when an issue names an API it
+  uses. **An Interface bump** is the full check: `/client-update` (`.claude/skills/client-update/`).
 - **Tags are `vX.Y.Z`, never `-beta` or `-alpha`** (owner, after v0.1.0-beta): the packager marks
   a file beta from the tag's name, and CurseForge hides beta files from most players, on a game
   that is itself in beta.

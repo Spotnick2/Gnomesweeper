@@ -22,8 +22,9 @@
     never packaged: -Probe deploys it too, -ProbeOnly just it, through the ForeverProbe
     checkout's own deploy.ps1 -Module ($env:FOREVERPROBE, else ..\ForeverProbe, #107).
     It deploys the host first, refuses a module that lists a missing file or fails
-    luac -p (copying nothing, the host included), lints its globals, stamps the copied
-    TOC with ## X-FP-Commit and removes files the module no longer lists.
+    luac -p (then neither the host nor the module is copied; with -Probe the addon already
+    is), lints its globals, stamps the copied TOC with ## X-FP-Commit and removes files the
+    module no longer lists.
     Deploy it only for a test session the owner is running: _forever_ is the live client.
 
     Usage:

@@ -41,9 +41,10 @@ Branch `interface-<number>` from `main`:
    `tests/test_probe*.lua` files expect from it.
 4. **The art and the measured behaviour, in game:** deploy with the probe
    (`pwsh Tools\deploy.ps1 -Probe`) and ask the owner for a `/reload`, then `/fp sweep assets` (a client
-   update can drop or rename an icon or atlas) and `/fp sweep models` (the creature models). Its other
-   commands are in `docs/FOREVER-PROBE.md`. Read the results from the saved file. Take the probe out afterwards
-   (`C:\Projects\WoW\References\Tools\Remove-Probe.ps1 -Name GnomesweeperProbe`).
+   update can drop or rename an icon or atlas) and `/fp sweep models` (the creature models), then a
+   **second `/reload`**, which writes the results to disk. Its other commands are in
+   `docs/FOREVER-PROBE.md`. Read the results from the saved file only after that reload. Take the probe
+   out afterwards (`C:\Projects\WoW\References\Tools\Remove-Probe.ps1 -Name GnomesweeperProbe`).
 5. `pwsh tests\run.ps1` green.
 
 Commit, push and open the PR (`Closes #N`) **only when the owner asks**: the owner runs every review.

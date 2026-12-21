@@ -125,9 +125,6 @@ function Methods.GetNumPoints(w) return #w._points end
 function Methods.HighlightText(w, a, b) w._selected = not (a == 0 and b == 0) end
 function Methods.SetTextureSliceMargins(w, ...) w._slice = { ... } end
 function Methods.SetTexCoord(w, ...) w._texCoord = { ... } end
--- WowTestKit #104: the core keeps no clamp state (its #89 drag state covers the rest).
-function Methods.SetClampedToScreen(w, v) w._clamped = v end
-function Methods.IsClampedToScreen(w) return w._clamped == true end
 
 --------------------------------------------------------------------------------
 -- Driving
@@ -189,8 +186,7 @@ end)
 -- Client APIs
 --------------------------------------------------------------------------------
 
--- The calendar clock (a global in the client; the dump's _G walk lists it).
-function time() return WoW.epoch end
+-- The kit's time() reads WoW.epoch, which moves with WoW.now, in whole seconds.
 function date(fmt, t) return os.date(fmt, t) end
 -- The player, on 70009+: the surname comes back in the second return.
 function UnitName(unit) if unit == "player" then return WoW.playerName, WoW.playerSurname end return nil end

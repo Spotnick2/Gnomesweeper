@@ -8,8 +8,11 @@ release). Until #87 these were `/gsweep` commands marked "(for measuring)", ship
 ## Running it
 
 1. `pwsh Tools\deploy.ps1 -Probe` deploys the addon, then ForeverProbe, then the probe
-   (`-ProbeOnly` for just the probe). `/reload`. `_forever_` is the live client: deploy it only for a
-   test session the owner is running.
+   (`-ProbeOnly` for ForeverProbe and the probe, without the addon). `/reload`. When the
+   probe fails ForeverProbe's checks (`luac -p`, a missing file), neither ForeverProbe nor the probe is
+   copied, and the deploy says why. With `-Probe` the addon and LibGlass are already updated by then;
+   `-ProbeOnly` never touches them. The copied TOC is stamped with the commit. `_forever_` is the live client: deploy it only
+   for a test session the owner is running.
 2. `/fp` opens the console **before** an experiment. The probe's lines land there and in
    `GnomesweeperProbeDB.log`, not in chat: that's the default. The host's `/fp mirror on` copies
    every line to chat as well for the session (`/fp mirror off` stops it); the probe itself never
